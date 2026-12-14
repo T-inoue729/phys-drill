@@ -5,7 +5,7 @@ const setLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const uniq=a=>[...new Set(a)];
 const SUBJ={kiso:'物理基礎',phys:'物理'};
-const DR={know:{name:'基本知識・用語',desc:'法則・意味・しくみを4択で',ic:'知'},fact:{name:'暗記（単位・公式）',desc:'物理量の単位、公式の形など',ic:'暗'},calc:{name:'計算',desc:'数値は毎回かわる',ic:'計'},graph:{name:'グラフの読み取り',desc:'v-t・x-t・p-Vグラフなど',ic:'図'}};
+const DR={know:{name:'基本知識・用語',desc:'法則・意味・しくみを4択で',ic:'知'},fact:{name:'暗記（単位・公式）',desc:'物理量の単位、公式の形など',ic:'暗'},calc:{name:'計算',desc:'数値は毎回かわる',ic:'計'},sym:{name:'文字式で考える',desc:'m・v などの文字で式を選ぶ',ic:'式'},graph:{name:'グラフの読み取り',desc:'v-t・x-t・p-Vグラフなど',ic:'図'}};
 /* ===== 問題リストを作る ===== */
 const Q=[];
 K.forEach((r,i)=>Q.push({id:'k'+i,subj:r[0],unit:r[1],drill:'know',make:()=>({p:r[2],a:r[3],d:shuf(r[4]).slice(0,3),why:r[5]})}));
