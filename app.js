@@ -16,10 +16,10 @@ K.forEach((r,i)=>Q.push({id:'k'+i,subj:r[0],unit:r[1],drill:'know',make:()=>({p:
   rows.forEach(({r,i})=>{
    const [s,u,n,at,v]=r;
    const others=vals.filter(x=>x!==v);
-   if(others.length>=2)Q.push({id:'f'+i,subj:s,unit:u,drill:'fact',make:()=>({p:at==='答え'?`${n}は？`:`「${n}」の${at}は？`,a:v,d:shuf(others).slice(0,3),why:`${n}の${at}：<b>${v}</b>`})});
+   if(others.length>=2)Q.push({id:'f'+i,subj:s,unit:unitFor(s,u,n),drill:'fact',make:()=>({p:at==='答え'?`${n}は？`:`「${n}」の${at}は？`,a:v,d:shuf(others).slice(0,3),why:`${n}の${at}：<b>${v}</b>`})});
    const uniqV=rows.filter(x=>x.r[4]===v).length===1;
    const names=uniq(rows.filter(x=>x.r[4]!==v).map(x=>x.r[2]));
-   if(uniqV&&at!=='答え'&&names.length>=2)Q.push({id:'r'+i,subj:s,unit:u,drill:'fact',make:()=>({p:`${at}が「${v}」なのはどれ？`,a:n,d:shuf(names).slice(0,3),why:`${n}の${at}：<b>${v}</b>`})});
+   if(uniqV&&at!=='答え'&&names.length>=2)Q.push({id:'r'+i,subj:s,unit:unitFor(s,u,n),drill:'fact',make:()=>({p:`${at}が「${v}」なのはどれ？`,a:n,d:shuf(names).slice(0,3),why:`${n}の${at}：<b>${v}</b>`})});
   });
  });
 })();
@@ -63,7 +63,7 @@ let mockMin=+LS('phys-drill-mockmin',15);if(![10,15,20].includes(mockMin))mockMi
 let mk=null;
 const fmtTime=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function mockPick(){
- const pick10=[];const types=['know','fact','calc','graph','dist'];
+ const pick10=[];const types=['know','fact','calc','sym','graph'];
  const base=sq().filter(q=>!unit||q.unit===unit);
  const used=new Set();
  types.forEach(t=>{shuf(base.filter(q=>q.drill===t)).slice(0,2).forEach(q=>{pick10.push(q);used.add(q.id)})});
