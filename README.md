@@ -15,7 +15,7 @@
 2. Settings → Pages で、Source を「Deploy from a branch」、Branch を `main` / `(root)` にする。
 3. `https://<ユーザー名>.github.io/<リポジトリ名>/` で開く。
 
-版を更新したら、`sw.js` の `CACHE` の版番号（例：`phys-drill-v31`）を上げてください。端末の古い画面が新しくなります。
+版を更新したら、`sw.js` の `CACHE` の版番号（例：`phys-drill-v32`）を上げてください。端末の古い画面が新しくなります。
 
 ## 品質検査（問題を追加・変更したら必ず実行）
 ```
