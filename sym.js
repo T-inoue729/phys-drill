@@ -42,7 +42,7 @@ phys§円運動と単振動§円運動の周期§半径 r の円周上を、速�
 phys§円運動と単振動§ばね振り子の周期§質量 m の物体をばね定数 k のばねにつないで、単振動させる。周期 T は？§T＝2π√(m/k)§T＝2π√(k/m)|T＝π√(m/k)|T＝√(m/k)§重い（m 大）ほど、ばねが弱い（k 小）ほど周期は長い。
 phys§円運動と単振動§単振り子の周期§長さ l の単振り子（おもりの質量 m）の周期 T は？（重力加速度 g，振幅は小さい）§T＝2π√(l/g)§T＝2π√(g/l)|T＝2π√(m/g)|T＝2π√(lg)§周期は質量によらない。
 phys§円運動と単振動§単振動の最大の速さ§振幅 A、角振動数 ω で単振動する物体の最大の速さは？§v＝Aω§v＝Aω²|v＝A/ω|v＝A²ω§中心を通るときの速さが最大。
-phys§気体と熱力学§等圧変化の仕事§圧力 p を一定に保ったまま、気体の体積が V₁ から V₂ に増えた。気体が外部にした仕事 W は？§W＝p(V₂−V₁)§W＝pV₂|W＝p(V₁−V₂)|W＝p/(V₂−V₁)§p-Vグラフの面積。
+phys§気体と熱力学§等圧変化の仕事§圧力 p を一定に保ったまま、気体の体積が V₁ から V₂ に増えた。気体が外部にした仕事 W′ は？§W′＝p(V₂−V₁)§W′＝pV₂|W′＝p(V₁−V₂)|W′＝p/(V₂−V₁)§p-Vグラフの面積。
 phys§気体と熱力学§単原子分子の内部エネルギー§物質量 n、絶対温度 T の単原子分子理想気体の内部エネルギー U は？（気体定数 R）§U＝(3/2)nRT§U＝nRT|U＝(5/2)nRT|U＝3nRT§分子1個の平均運動エネルギー (3/2)kT に分子数をかけたもの。
 phys§気体と熱力学§等温変化§温度一定で、圧力 p₁、体積 V₁ の気体の体積を V₂ にした。圧力 p₂ は？§p₂＝p₁V₁/V₂§p₂＝p₁V₂/V₁|p₂＝p₁(V₂−V₁)|p₂＝p₁V₁V₂§ボイルの法則 p₁V₁＝p₂V₂。
 phys§気体と熱力学§熱効率§熱機関が高温の熱源から熱 Q₁ を吸収し、低温の熱源へ熱 Q₂ を放出する。熱効率 e は？§e＝1−Q₂/Q₁§e＝Q₂/Q₁|e＝1−Q₁/Q₂|e＝Q₁/Q₂§取り出した仕事 W＝Q₁−Q₂ を Q₁ で割る。
@@ -70,7 +70,10 @@ phys§平面運動・剛体・慣性力§てこのつり合い§軽い棒を支�
 /* --- 文字の入れ替え（m→M、v→u など）。出題のたびに文字がかわる --- */
 const _wd=/(sin|cos|tan)/;
 const _has=(t,c)=>t.split(_wd).some((x,i)=>i%2===0&&x.includes(c));
-const _map=(t,mp)=>t.split(_wd).map((x,i)=>i%2?x:x.replace(/[A-Za-z]/g,c=>mp[c]||c)).join('');
+const _unit=/(\d[\d.]*\s*)(m\/s²|m\/s|kWh|kW|kg|km|cm|mm|nm|μm|m²|m³|mol|Hz|Pa|eV|J|N|W|V|A|s|g|m|K)(?![A-Za-z])/g;
+const _map=(t,mp)=>{const sv=[];t=t.replace(_unit,(m,a,u)=>{sv.push(u);return a+'\uE000'+(sv.length-1)+'\uE001'});
+ t=t.split(_wd).map((x,i)=>i%2?x:x.replace(/[A-Za-z]/g,c=>mp[c]||c)).join('');
+ return t.replace(/\uE000(\d+)\uE001/g,(m,i)=>sv[+i])};
 const relabel=r=>{const all=[r.p,r.a,...r.d,r.why].join('¦'),opts=[];
  [['m','M'],['v','u'],['v','w'],['h','H'],['r','R'],['k','K'],['l','L']].forEach(([a,b])=>{if(_has(all,a)&&!_has(all,b)&&!(a==='h'&&all.includes('プランク')))opts.push([a,b])});
  if(!opts.length||Math.random()<0.35)return r;

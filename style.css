@@ -91,3 +91,11 @@ textarea{width:100%;font:12px monospace;padding:8px;border:1.5px solid var(--lin
 .mtime.low{color:var(--red)}
 .mockc{cursor:default;display:flex}
 .mockc .big{width:100%;flex:none}
+
+/* グラフをタップで全画面表示 */
+.gr{cursor:zoom-in}
+.gr.zoom{position:fixed;inset:0;z-index:50;width:100vw;max-width:none;height:100vh;margin:0;padding:12px;box-sizing:border-box;background:var(--card,#fff);cursor:zoom-out}
+/* 表記のきまり */
+.legend{margin:14px 0 4px;font-size:13px;color:var(--muted,#666)}
+.legend summary{cursor:pointer;font-weight:700;color:var(--acc,#2a62a8)}
+.legend ul{margin:6px 0 0;padding-left:1.2em;line-height:1.7}

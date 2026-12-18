@@ -7,8 +7,11 @@ const uniq=a=>[...new Set(a)];
 const SUBJ={kiso:'物理基礎',phys:'物理'};
 const DR={know:{name:'基本知識・用語',desc:'法則・意味・しくみを4択で',ic:'知'},fact:{name:'暗記（単位・公式）',desc:'物理量の単位、公式の形など',ic:'暗'},calc:{name:'計算',desc:'数値は毎回かわる',ic:'計'},sym:{name:'文字式で考える',desc:'m・v などの文字で式を選ぶ',ic:'式'},graph:{name:'グラフの読み取り',desc:'v-t・x-t・p-Vグラフなど',ic:'図'}};
 /* ===== 問題リストを作る ===== */
+const hid=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+const _ids=new Set();
+const uid=(pre,key)=>{let id=pre+'-'+hid(key),n=0;while(_ids.has(id))id=pre+'-'+hid(key)+'_'+(++n);_ids.add(id);return id};
 const Q=[];
-K.forEach((r,i)=>Q.push({id:'k'+i,subj:r[0],unit:r[1],drill:'know',make:()=>({p:r[2],a:r[3],d:shuf(r[4]).slice(0,3),why:r[5]})}));
+K.forEach((r,i)=>Q.push({id:uid('k',r[0]+'|'+r[1]+'|'+r[2]+'|'+r[3]),subj:r[0],unit:r[1],drill:'know',make:()=>({p:r[2],a:r[3],d:shuf(r[4]).slice(0,3),why:r[5]})}));
 (()=>{
  const pool={};F.forEach((r,i)=>{const key=r[0]+'|'+r[1]+'|'+r[3];(pool[key]=pool[key]||[]).push({r,i})});
  Object.values(pool).forEach(rows=>{
@@ -16,10 +19,10 @@ K.forEach((r,i)=>Q.push({id:'k'+i,subj:r[0],unit:r[1],drill:'know',make:()=>({p:
   rows.forEach(({r,i})=>{
    const [s,u,n,at,v]=r;
    const others=vals.filter(x=>x!==v);
-   if(others.length>=2)Q.push({id:'f'+i,subj:s,unit:unitFor(s,u,n),drill:'fact',make:()=>({p:at==='答え'?`${n}は？`:`「${n}」の${at}は？`,a:v,d:shuf(others).slice(0,3),why:`${n}の${at}：<b>${v}</b>`})});
+   if(others.length>=2)Q.push({id:uid('f',r.join('|')),subj:s,unit:unitFor(s,u,n),drill:'fact',make:()=>({p:at==='答え'?`${n}は？`:`「${n}」の${at}は？`,a:v,d:shuf(others).slice(0,3),why:`${n}の${at}：<b>${v}</b>`})});
    const uniqV=rows.filter(x=>x.r[4]===v).length===1;
    const names=uniq(rows.filter(x=>x.r[4]!==v).map(x=>x.r[2]));
-   if(uniqV&&at!=='答え'&&names.length>=2)Q.push({id:'r'+i,subj:s,unit:unitFor(s,u,n),drill:'fact',make:()=>({p:`${at}が「${v}」なのはどれ？`,a:n,d:shuf(names).slice(0,3),why:`${n}の${at}：<b>${v}</b>`})});
+   if(uniqV&&at!=='答え'&&names.length>=2)Q.push({id:uid('r',r.join('|')),subj:s,unit:unitFor(s,u,n),drill:'fact',make:()=>({p:`${at}が「${v}」なのはどれ？`,a:n,d:shuf(names).slice(0,3),why:`${n}の${at}：<b>${v}</b>`})});
   });
  });
 })();
@@ -29,6 +32,8 @@ let P=LS(KEY,{});
 let subj=LS(SKEY,'kiso');if(!SUBJ[subj])subj='kiso';
 let unit='';
 const mastered=id=>(P[id]?.s||0)>=2;
+const DAYS=[1,3,7,21];
+const dueOf=id=>{const p=P[id];return !!(p&&(p.s||0)>=2&&p.t&&Date.now()>=p.t+DAYS[Math.min(p.r||0,3)]*864e5)};
 const stat=qs=>({n:qs.length,m:qs.filter(q=>mastered(q.id)).length});
 const sq=()=>Q.filter(q=>q.subj===subj);
 const unitsOf=()=>uniq(sq().map(q=>q.unit));
@@ -38,19 +43,20 @@ function home(){
  const all=stat(sq()),wr=pool('wrong').length,us=unitsOf();
  if(unit&&!us.includes(unit))unit='';
  $('app').innerHTML=`
- <header class="top"><div><h1>共通テスト 物理ドリル</h1><div class="sub">物理基礎・物理を、すきま時間のクイズで</div></div>
+ <header class="top"><div><h1>物理ドリル（共通テスト形式）</h1><div class="sub">物理基礎・物理を、すきま時間のクイズで</div></div>
  <div class="total"><b>${all.m}</b> / ${all.n} 習得<div class="bar"><i style="width:${all.m/all.n*100}%"></i></div></div></header>
  <div class="seg">${Object.keys(SUBJ).map(k=>`<button data-s="${k}" aria-pressed="${k===subj}">${SUBJ[k]}</button>`).join('')}</div>
  <h2>範囲をえらぶ</h2><div class="chips"><button class="chip" data-u="" aria-pressed="${unit===''}">全範囲</button>${us.map(u=>`<button class="chip" data-u="${u}" aria-pressed="${unit===u}">${u}</button>`).join('')}</div>
  <div class="row2"><button class="big" data-go="all">ぜんぶ混ぜて10問</button><button class="big ghost" data-go="wrong" ${wr?'':'disabled'}>${wr?`復習する<small>まちがえた問題 あと${wr}問（最大10問）</small>`:`復習する<small>復習する問題はありません</small>`}</button></div>
 
- <h2>模擬テスト</h2><div class="card mockc"><span class="ic">模</span><span class="tx"><b>共通テスト形式 模擬10問</b><small>各ドリルから 2問ずつ。時間を計って解き、終わってから採点します</small><span class="chips" style="margin-top:8px">${[10,15,20].map(m=>`<button class="chip" data-mm="${m}" aria-pressed="${m===mockMin}">${m}分</button>`).join('')}</span><button class="big" id="mgo" style="margin-top:8px">スタート</button>${(()=>{const H=LS('phys-drill-mock',[]).filter(h=>h.s===subj).slice(-3).reverse();return H.length?`<span class="n">最近：${H.map(h=>`${h.d} ${h.sc}/${h.n}（${fmtTime(h.sec)}）`).join('　')}</span>`:''})()}</span></div>
+ <h2>模擬テスト</h2><div class="card mockc"><span class="ic">模</span><span class="tx"><b>共通テスト形式 模擬10問</b><small>計算4・文字式2・グラフ2・知識1・暗記1の配分。時間を計って解き、終わってから採点します</small><span class="chips" style="margin-top:8px">${[10,15,20].map(m=>`<button class="chip" data-mm="${m}" aria-pressed="${m===mockMin}">${m}分</button>`).join('')}</span><button class="big" id="mgo" style="margin-top:8px">スタート</button>${(()=>{const H=LS('phys-drill-mock',[]).filter(h=>h.s===subj).slice(-3).reverse();return H.length?`<span class="n">最近：${H.map(h=>`${h.d} ${h.sc}/${h.n}（${fmtTime(h.sec)}）`).join('　')}</span>`:''})()}</span></div>
  <h2>ドリルをえらぶ</h2><div class="grid">${Object.keys(DR).map(t=>{const qs=pool(t),s=stat(qs);
   return `<button class="card" data-go="${t}" ${qs.length?'':'disabled'}><span class="ic">${DR[t].ic}</span><span class="tx"><b>${DR[t].name}</b><small>${DR[t].desc}</small>
   <span class="n">${s.m} / ${s.n} 習得</span><span class="bar"><i style="width:${s.n?s.m/s.n*100:0}%"></i></span></span></button>`}).join('')}</div>
  <div class="tools"><button class="btn" id="exp">記録を書き出す</button><button class="btn" id="imp">記録を読み込む</button><button class="btn" id="rst">記録をリセット</button></div>
  <div id="bk" hidden><div id="bkh" class="sub"></div><textarea id="bkt" rows="4"></textarea><div class="tools"><button class="btn" id="bkok"></button><button class="btn" id="bkx">閉じる</button><span id="bkm"></span></div></div>
- <p class="foot">共通テスト範囲の学習用に作成した問題です（問題文・解説は独自作成）。2回続けて正解すると「習得」。計算問題は数値が毎回かわります。内容は教科書・参考書で確認してください。</p>`;
+ <details class="legend"><summary>表記のきまり</summary><ul><li>重力加速度は g＝9.8 m/s²。計算の答えは有効数字2桁で示します。</li><li>気体の仕事：W は気体が<b>された</b>仕事、W′ は気体が<b>した</b>仕事（W＝−W′）。</li><li>文字式の問題は、出題のたびに m→M、v→u などの文字が入れかわります。式の形で考えましょう。</li></ul></details>
+ <p class="foot">本アプリは大学入試センターおよび各大学とは無関係の、非公式の学習教材です。収録した問題・解説はすべて独自に作成したものです（共通テストの形式を参考にしています）。2回続けて正解すると「習得」になり、習得した問題も、1日・3日・7日・21日たつと復習として再び出ます。計算問題は数値が毎回かわります。内容は教科書・参考書でも確認してください。</p>`;
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{subj=b.dataset.s;unit='';setLS(SKEY,subj);home()});
  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{unit=b.dataset.u;home()});
@@ -66,7 +72,8 @@ function mockPick(){
  const pick10=[];const types=['know','fact','calc','sym','graph'];
  const base=sq().filter(q=>!unit||q.unit===unit);
  const used=new Set();
- types.forEach(t=>{shuf(base.filter(q=>q.drill===t)).slice(0,2).forEach(q=>{pick10.push(q);used.add(q.id)})});
+ const cnt={know:1,fact:1,calc:4,sym:2,graph:2};
+ types.forEach(t=>{shuf(base.filter(q=>q.drill===t)).slice(0,cnt[t]).forEach(q=>{pick10.push(q);used.add(q.id)})});
  shuf(base.filter(q=>!used.has(q.id))).slice(0,Math.max(0,10-pick10.length)).forEach(q=>pick10.push(q));
  return shuf(pick10).slice(0,10);
 }
@@ -119,8 +126,8 @@ function mfinish(timeup){
 let run=null;
 function start(t){
  const pl=pool(t);if(!pl.length)return;
- const ng=shuf(pl.filter(q=>!mastered(q.id))),ok=shuf(pl.filter(q=>mastered(q.id)));
- run={t,qs:[...ng,...ok].slice(0,10),i:0,sc:0,miss:[]};show();
+ const ng=shuf(pl.filter(q=>!mastered(q.id))),due=shuf(pl.filter(q=>dueOf(q.id))),ok=shuf(pl.filter(q=>mastered(q.id)&&!dueOf(q.id)));
+ run={t,qs:[...due.slice(0,3),...ng,...due.slice(3),...ok].slice(0,10),i:0,sc:0,miss:[]};show();
 }
 function show(){
  const q=run.qs[run.i],m=q.make();run.cur={q,m,opts:shuf([m.a,...m.d]),done:false};
@@ -137,7 +144,7 @@ function show(){
 }
 function answer(i){
  const c=run.cur;if(c.done)return;c.done=true;const q=c.q,m=c.m,ok=c.opts[i]===m.a;
- const p=P[q.id]||{s:0,n:0,w:0};p.n++;if(ok){p.s++;p.last='ok';run.sc++}else{p.s=0;p.w++;p.last='ng';run.miss.push({q,m})}P[q.id]=p;setLS(KEY,P);
+ const p=P[q.id]||{s:0,n:0,w:0};const dueBefore=dueOf(q.id);p.n++;if(ok){p.s++;p.last='ok';run.sc++;p.t=Date.now();if(p.s===2)p.r=0;else if(p.s>2&&dueBefore)p.r=Math.min((p.r||0)+1,3)}else{p.s=0;p.w++;p.last='ng';run.miss.push({q,m})}P[q.id]=p;setLS(KEY,P);
  document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(c.opts[j]===m.a)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
  $('fb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'○ 正解！':'× 残念'}</b><div>${ok?'':'正解：<b>'+m.a+'</b><br>'}${m.why}</div></div>
  <button class="big" id="nx">${run.i+1<run.qs.length?'次の問題へ':'結果を見る'}</button>`;
@@ -170,5 +177,7 @@ function backup(){
   let n=0;for(const id of Object.keys(o.p)){const a=P[id],b=o.p[id];if(!a||(b.s||0)>(a.s||0)){P[id]=b;n++}}setLS(KEY,P);$('bkm').textContent=n?`${n}問分の記録を読み込みました`:'新しく追加する記録はありませんでした';
   setTimeout(home,900)};
 }
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('svg.gr');if(g)g.classList.toggle('zoom')});
+{const seen=new Set(),dup=[];Q.forEach(q=>{if(seen.has(q.id))dup.push(q.id);seen.add(q.id)});if(dup.length)console.error('問題IDが重複しています',dup)}
 home();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
